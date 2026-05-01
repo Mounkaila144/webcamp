@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api
+Disallow: /p/
+Allow: /
+
+Sitemap: https://webcamp.ptrniger.com/sitemap.xml

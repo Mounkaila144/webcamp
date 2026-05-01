@@ -1,0 +1,14 @@
+# /etc/cron.d/webcamp — WebCamp 2026 scheduled jobs
+# m h dom mon dow user command
+
+# Laravel scheduler — runs every minute, internally dispatches scheduled jobs
+* * * * * webcamp cd /var/www/webcamp && php artisan schedule:run >> /var/log/webcamp/scheduler.log 2>&1
+
+# Backup DB + photos every 6 hours
+15 */6 * * * webcamp /usr/local/bin/webcamp-backup.sh >> /var/log/webcamp/backup.log 2>&1
+
+# Sync backups to remote server once a day at 02:00
+0 2 * * * webcamp /usr/local/bin/webcamp-backup-sync.sh >> /var/log/webcamp/backup-sync.log 2>&1
+
+# Renew Let's Encrypt twice a day (recommended by certbot docs)
+0 0,12 * * * root certbot renew --quiet

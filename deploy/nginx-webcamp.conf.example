@@ -1,0 +1,51 @@
+upstream webcamp_php {
+    server unix:/var/run/php/php8.3-fpm.sock;
+}
+
+server {
+    listen 80;
+    server_name webcamp.ptrniger.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name webcamp.ptrniger.com;
+
+    root /var/www/webcamp/public;
+    index index.php;
+
+    # SSL — managed by certbot
+    # ssl_certificate /etc/letsencrypt/live/webcamp.ptrniger.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/webcamp.ptrniger.com/privkey.pem;
+
+    client_max_body_size 8M;
+
+    # Security headers also set by Laravel SecurityHeaders middleware as backup.
+    add_header X-Frame-Options "DENY" always;
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # Static assets
+    location ~* \.(?:css|js|jpg|jpeg|png|webp|svg|ico|woff2?)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass webcamp_php;
+        fastcgi_read_timeout 30s;
+    }
+
+    location ~ /\.(ht|env|git) {
+        deny all;
+    }
+
+    access_log /var/log/nginx/webcamp-access.log;
+    error_log  /var/log/nginx/webcamp-error.log warn;
+}
